@@ -90,7 +90,8 @@ public function store(Request $request)
             ]);
 
             // حفظ كل عنصر مع موعد الإرجاع الذي حدده المستعير
-            foreach ($validated['items'] as $item) {
+            foreach ($validated['items'] as $item)
+          {
                 $book = $books[$item['book_id']];
                 OrderItem::create([
                     'order_id' => $order->id,
@@ -161,6 +162,24 @@ public function store(Request $request)
             ], 422);
         }
     }
+    // تحديث حالة الدفع للطلب (الأدمن فقط)
+   public function updatePaymentStatus(Request $request, Order $order)
+{
+    $validated = $request->validate([
+        'payment_status' => ['required', 'string', Rule::in(['unpaid', 'paid'])],
+    ]);
+
+    $order->update([
+        'payment_status' => $validated['payment_status'],
+    ]);
+
+    return response()->json([
+        'status' => true,
+        'message' => 'تم تحديث حالة الدفع بنجاح',
+        'data' => $order->fresh(['items.book', 'user']),
+    ]);
+}
+
     public function cancel(Request $request, Order $order)
 {
     // التحقق من أن المستخدم هو صاحب الطلب أو أدمن
